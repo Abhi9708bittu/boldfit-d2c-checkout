@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://boldfit.example/schemas/retry-payment.json",
+  "title": "RetryFailedPaymentRequest",
+  "description": "Payload an internal agent/ops tool submits to retry a failed payment. Encodes a REQUIRED human-approval step: no approvedBy, no retry. This is the contract behind POST /api/payments/:intentId/retry — not a chatbot UI, just a plain JSON object.",
+  "type": "object",
+  "required": ["orderId", "paymentIntentId", "reason", "approvedBy", "approvedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "description": "Order to retry. Must currently be in PAYMENT_FAILED.",
+      "pattern": "^ord_[a-f0-9]+$"
+    },
+    "paymentIntentId": {
+      "type": "string",
+      "description": "The failed intent being retried.",
+      "pattern": "^pi_[a-f0-9]+$"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Human-readable justification for the retry (audit trail).",
+      "minLength": 3,
+      "maxLength": 500
+    },
+    "approvedBy": {
+      "type": "string",
+      "description": "Identity of the human who approved this retry. The retry is rejected without it.",
+      "format": "email"
+    },
+    "approvedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When approval was granted."
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "description": "Optional: make the retry itself idempotent so an agent re-run doesn't double-trigger.",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "maxAttempts": {
+      "type": "integer",
+      "description": "Optional guard rail: refuse if the order has already been retried this many times.",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 1
+    }
+  },
+  "examples": [
+    {
+      "orderId": "ord_9b7b9cfa701ad0c85db7",
+      "paymentIntentId": "pi_0258eeea9e2459f4ba07",
+      "reason": "Transient card decline; customer reconfirmed card on call",
+      "approvedBy": "ops-lead@boldfit.in",
+      "approvedAt": "2026-11-04T11:40:00.000Z",
+      "idempotencyKey": "retry-ord_9b7b-attempt-1",
+      "maxAttempts": 2
+    }
+  ]
+}
