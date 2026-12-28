@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { App } from './App';
 import { CatalogPage } from './pages/CatalogPage';
 import { CheckoutPage } from './pages/CheckoutPage';
+import { OrdersPage } from './pages/OrdersPage';
 import { OrderStatusPage } from './pages/OrderStatusPage';
 import { CartProvider } from './cart';
 import './styles/app.css';
@@ -15,6 +16,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <CatalogPage /> },
       { path: 'checkout', element: <CheckoutPage /> },
+      { path: 'orders', element: <OrdersPage /> },
       { path: 'orders/:id', element: <OrderStatusPage /> },
     ],
   },

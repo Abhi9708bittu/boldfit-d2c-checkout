@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useCart } from './cart';
 import { formatINR } from './api/client';
 import { EmptyState } from './components/ui';
@@ -12,15 +12,25 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <Link to="/" className="brand" onClick={() => setOpen(false)}>
-          <span className="brand__mark">BOLD</span>
-          <span className="brand__rest">FIT</span>
-          <span className="brand__tag">D2C Checkout</span>
-        </Link>
-        <button className="cart-btn" onClick={() => setOpen(true)} aria-label="Open cart">
-          🛒 Cart
-          {cart.count > 0 && <span className="cart-btn__badge">{cart.count}</span>}
-        </button>
+        <div className="topbar__inner">
+          <Link to="/" className="brand" onClick={() => setOpen(false)}>
+            BOLD<span>FIT</span>
+          </Link>
+
+          <nav className="nav">
+            <NavLink to="/" end className={({ isActive }) => (isActive ? 'nav__link is-active' : 'nav__link')}>
+              Shop
+            </NavLink>
+            <NavLink to="/orders" className={({ isActive }) => (isActive ? 'nav__link is-active' : 'nav__link')}>
+              Orders
+            </NavLink>
+          </nav>
+
+          <button className="cart-btn" onClick={() => setOpen(true)} aria-label="Open cart">
+            Cart
+            {cart.count > 0 && <span className="cart-btn__badge">{cart.count}</span>}
+          </button>
+        </div>
       </header>
 
       <main className="main">
@@ -28,7 +38,8 @@ export function App() {
       </main>
 
       <footer className="footer">
-        Mock payments only · HMAC-signed webhooks · built for the Boldfit SE-D2C take-home
+        <span className="footer__brand">BOLDFIT</span>
+        <span>© {new Date().getFullYear()}</span>
       </footer>
 
       {/* Cart drawer */}
@@ -42,7 +53,7 @@ export function App() {
         </div>
 
         {cart.lines.length === 0 ? (
-          <EmptyState icon="🛒" title="Your cart is empty" hint="Add a few Boldfit SKUs to get started." />
+          <EmptyState icon="🛍" title="Your cart is empty" hint="Add a few items to get started." />
         ) : (
           <>
             <ul className="drawer__lines">
@@ -53,16 +64,22 @@ export function App() {
                     <div className="cline__name">{l.name}</div>
                     <div className="cline__price">{formatINR(l.priceMinor)}</div>
                     <div className="stepper">
-                      <button onClick={() => cart.setQty(l.sku, l.quantity - 1)} aria-label="Decrease">−</button>
+                      <button onClick={() => cart.setQty(l.sku, l.quantity - 1)} aria-label="Decrease">
+                        −
+                      </button>
                       <span>{l.quantity}</span>
-                      <button onClick={() => cart.setQty(l.sku, l.quantity + 1)} aria-label="Increase" disabled={l.quantity >= l.available}>
+                      <button
+                        onClick={() => cart.setQty(l.sku, l.quantity + 1)}
+                        aria-label="Increase"
+                        disabled={l.quantity >= l.available}
+                      >
                         +
                       </button>
                     </div>
                     {l.quantity >= l.available && <div className="cline__max">Max available: {l.available}</div>}
                   </div>
                   <button className="cline__remove" onClick={() => cart.remove(l.sku)} aria-label="Remove">
-                    🗑
+                    ✕
                   </button>
                 </li>
               ))}
@@ -74,13 +91,13 @@ export function App() {
                 <strong>{formatINR(cart.subtotalMinor)}</strong>
               </div>
               <button
-                className="btn btn--primary btn--block"
+                className="btn btn--primary btn--block btn--lg"
                 onClick={() => {
                   setOpen(false);
                   navigate('/checkout');
                 }}
               >
-                Checkout →
+                Checkout
               </button>
             </div>
           </>

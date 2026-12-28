@@ -23,10 +23,9 @@ export function CatalogPage() {
   return (
     <section>
       <div className="hero">
-        <h1>
-          Train <span className="accent">bold.</span>
-        </h1>
-        <p>Five SKUs, one honest checkout. Add to cart and run the full payment lifecycle.</p>
+        <span className="hero__eyebrow">New season · Free shipping over ₹999</span>
+        <h1>Gear built to outlast the grind.</h1>
+        <p>Everyday essentials for training — picked, stocked, and ready to ship.</p>
       </div>
 
       {load.state === 'loading' && <SkeletonGrid count={5} />}

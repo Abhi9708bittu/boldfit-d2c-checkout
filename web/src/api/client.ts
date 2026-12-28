@@ -39,6 +39,8 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
+  listOrders: () => req<{ orders: Order[] }>('/api/orders').then((r) => r.orders),
+
   getOrder: (id: string) => req<{ order: Order }>(`/api/orders/${id}`).then((r) => r.order),
 
   pay: (paymentIntentId: string, outcome: 'success' | 'failure' | 'partial') =>

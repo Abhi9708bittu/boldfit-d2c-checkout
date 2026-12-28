@@ -2,6 +2,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import cors from 'cors';
 import { ApiError } from './lib/errors';
 import { catalogRouter } from './routes/catalog';
+import { debugRouter } from './routes/debug';
 import { checkoutRouter } from './routes/checkout';
 import { ordersRouter } from './routes/orders';
 import { paymentsRouter } from './routes/payments';
@@ -26,6 +27,11 @@ export function createApp() {
 
   // Provider → us. Signature-authenticated, no bearer.
   app.use('/webhooks', webhooksRouter);
+
+  // Dev-only: inspect the in-memory store from a browser.
+  if (process.env.NODE_ENV !== 'production') {
+    app.use('/api/_debug', debugRouter);
+  }
 
   // Customer-facing API.
   app.use('/api', catalogRouter);
